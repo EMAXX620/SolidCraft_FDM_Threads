@@ -192,3 +192,8 @@ See [CHANGELOG.txt](CHANGELOG.txt).
 ## Related
 
 - **FDM Bolt & Nut Designer**: bolts and nuts in the same thread family.
+
+## License
+
+[MIT](LICENSE)
+
