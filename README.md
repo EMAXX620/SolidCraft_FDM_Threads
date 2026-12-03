@@ -1,9 +1,9 @@
-FDM 90° THREADS PLUGIN FOR SOLIDCRAFT
-Version 1.9.13
+FDM THREADS PLUGIN FOR SOLIDCRAFT
+Version 2.6.0
 ======================================================================
 
-<img width="1141" height="525" alt="image" src="https://github.com/user-attachments/assets/f0070607-03c7-4f99-b78b-7ce9988485f7" />
 
+<img width="1141" height="525" alt="image" src="https://github.com/user-attachments/assets/f0070607-03c7-4f99-b78b-7ce9988485f7" />
 
 WHAT IT IS
 ----------
@@ -30,7 +30,8 @@ fit each other.
 
 WHAT YOU NEED
 -------------
-  - SolidCraft (the desktop version).
+  - SolidCraft 0.46 or newer (the desktop version). On SolidCraft 0.45,
+    use FDM 90° Threads 1.9.13 instead.
   - The file fdm90-threads.zip. This is the plugin. Don't unzip it;
     SolidCraft installs the zip directly.
 
@@ -46,18 +47,24 @@ HOW TO INSTALL
   3. Click "Install plugin..." and choose fdm90-threads.zip.
   4. Click Install.
 
-Two new buttons appear on the ribbon (the toolbar along the top), in a
-group called "Plugins":
+A new button, FDM Threads, appears on the ribbon (the toolbar along the
+top), in a group called "Plugins". Its first setting, Make, chooses what
+it does:
 
-  FDM Thread  - adds a thread to a shaft or a hole you've already drawn
-  FDM Rod     - makes a new threaded rod
+  Thread a face  - adds a thread to a shaft or a hole you've already
+                   drawn (the default)
+  Threaded rod   - makes a new threaded rod
 
-They're also in the Plugins menu, as "Thread a face" and "Threaded rod".
-Both buttons have the same plug icon, because SolidCraft doesn't let
-plugins choose their own icons yet.
+It's also in the Plugins menu, as "FDM Threads", next to "Thread
+diagnostics" (see below). Its icon is a printer nozzle over a bolt
+with an orange thread. In the Make and Thread type lists each choice
+has a small picture too. The icons follow SolidCraft's light and dark
+themes (SolidCraft 0.44 or newer; on older versions the button has the
+plain plug icon).
 
 To update to a newer version: in Preferences > Plugins, click Remove on
-"FDM 90° Threads", then install the new zip. Threads you made with the
+"FDM Threads" (called "FDM 90° Threads" before version 2.0.0), then
+install the new zip. Threads you made with the
 old version stay as they were; to change them, delete them and make them
 again.
 
@@ -65,12 +72,29 @@ again.
 HOW TO USE IT
 -------------
 
-FDM Thread: add a thread to a shaft or a hole
+While the window is open, a grey line under Thread type, Diameter and
+Pitch says what each "auto" will use for the face you selected, for
+example "auto uses internal: the face is a hole", "auto uses 20 mm"
+and "auto uses 3 mm". The list itself still reads "auto"; SolidCraft
+doesn't let a plugin rename a list's choices. (SolidCraft 0.46 or
+newer.)
+
+The Face box below Make holds the shaft or hole to thread. It starts
+with whatever you had selected when you opened the window; click a
+different face in the viewer to change it, and the grey lines follow.
+Run stays off until a face is picked.
+
+The window only shows the settings that apply: the ones for a face
+thread with Make set to "Thread a face", the ones for a rod with
+"Threaded rod", and Chamfer size only when Chamfer is "custom".
+
+Thread a face: add a thread to a shaft or a hole
 
   1. Draw your part as usual, with a plain round shaft (for a bolt) or a
      plain round hole (for a nut).
   2. Click the curved side of the shaft or hole to select it.
-  3. Click FDM Thread. A window opens with these settings:
+  3. Click FDM Threads and leave Make on "Thread a face". The window
+     shows these settings:
 
      Remember Settings/Use Last Settings
                   Tick this to reuse the settings from the last time
@@ -82,33 +106,34 @@ FDM Thread: add a thread to a shaft or a hole
                   file, so they're still there after you save, close
                   and reopen it. To change them, untick the box and run
                   with the new settings.
+                  Threads and rods keep their own saved settings.
                   The window itself always opens with the standard
                   settings showing; SolidCraft doesn't let plugins
                   change that.
 
-     Thread type  "external" for a shaft or bolt,
-                  "internal" for a hole or nut.
+     Make         "Thread a face" or "Threaded rod" (see below).
 
-     Diameter     The thread's size. "auto" works it out from the shaft
-                  or hole you selected. Each size in the list also shows
-                  the pitches it comes in, for example:
-                    20 mm  (pitch 2, 3, 4)
+     Thread type  "auto" (the default) looks at the face you selected:
+                  a shaft gets an external thread, a hole an internal
+                  one. Or choose "external" for a shaft or bolt, or
+                  "internal" for a hole or nut. If auto can't tell (an
+                  odd face), the run stops and asks you to choose.
+
+     Diameter     The thread's size, for example "20 mm". "auto" works
+                  it out from the shaft or hole you selected.
 
      Pitch        The distance from one thread to the next, in mm.
                   "auto" picks the usual pitch for that diameter. The
-                  list shows every pitch for every size; if you pick one
-                  the diameter doesn't have, the plugin tells you which
-                  ones it does have.
+                  list only offers the pitches the chosen diameter comes
+                  in: for 20 mm, auto, 2, 3 or 4. With Diameter on
+                  "auto" it lists every pitch; if the size the plugin
+                  picks doesn't have the one you chose, it tells you
+                  which ones it does have.
 
      Clearance    The extra gap that lets printed parts screw together,
                   from 0.000 to 0.500 mm. 0.100 to 0.200 is a good place
                   to start. Use the same clearance on the bolt and the
                   nut that go together.
-
-     Thread ends  "both": the thread runs all the way to both ends.
-                  "picked": it runs to the end nearest where you clicked
-                  the face, and stops half a thread short of the other.
-                  "none": it stops half a thread short of both ends.
 
      Hand         "right" (normal: tighten clockwise) or "left".
 
@@ -122,15 +147,21 @@ FDM Thread: add a thread to a shaft or a hole
                   Ends that meet a base, a shoulder or the bottom of a
                   blind hole are never chamfered.
 
-     Chamfer size Only used when Chamfer is "custom": how far the bevel
+     Chamfer size Shown when Chamfer is "custom": how far the bevel
                   reaches, in mm.
 
-     Length       Leave empty to thread the whole shaft or hole.
-
-     Body, Point on face X / Y / Z
-                  Only needed if you didn't select a face in step 2:
-                  type the coordinates of a point on the shaft or hole
-                  instead.
+     Plain shank length
+                  Leave empty to thread the whole shaft or hole.
+                  Otherwise that many mm stay smooth at the head side,
+                  and the thread runs from there to the tip, like a
+                  bolt's plain shank in Bolt & Nut Designer.
+                  The head side is the end joined to the part: on a
+                  shaft standing on a base, the base end; in a blind
+                  hole, the bottom. If both ends are open (a through
+                  hole) or both are joined, the smooth part goes at the
+                  end farther from where you picked the face, so the
+                  thread starts at the end you clicked near.
+                  It must leave at least one pitch to thread.
 
   4. Click Run.
 
@@ -151,18 +182,35 @@ Things to know:
     the browser's Sketches folder, and hidden once the thread is made,
     so the finished part shows on its own. To see them again, click
     the eye on that group in the browser.
+  - Every name the plugin gives ends in the thread's number in this
+    design, for example "FDM90-20x4 0.100e thread profile (2)". SolidCraft
+    needs names to be unique, so this lets you make as many threads of
+    the same size as you like.
   - The thread doesn't update itself. If you later change the size of
     the shaft or hole, delete the thread's steps from the timeline and
-    run FDM Thread again.
-  - The shaft or hole must be a complete, unbroken cylinder.
+    run FDM Threads again.
+  - The shaft or hole must be a complete, unbroken cylinder. Its ends
+    can be square, angled, rounded, or across a ridge between two
+    faces; the thread runs right out through an open end of any shape.
+  - A hole or shaft at the wrong size is brought to the thread's size
+    right up to the surface, even where it comes out at an angle or
+    through a rounded face. On square openings the chamfer follows the
+    opening's edge. On any other opening (angled, rounded, or across a
+    ridge) SolidCraft's chamfer can fail, so the plugin cuts a 45°
+    countersink instead, full size at the opening's highest point (the
+    sharp side), fading out towards the low side.
+  - At an angled or rounded opening, a thread turn can sometimes break
+    through the surface just beside the opening as a tiny notch.
 
-FDM Rod: make a threaded rod
+Threaded rod: make a threaded rod
 
-  Makes a new, separate part: a rod threaded along its whole length. You
-  choose the diameter, pitch, clearance, length, which way it points
-  (X, Y or Z), where it starts, and a chamfer for both ends (the same
-  choices as on FDM Thread). "Remember Settings/Use Last Settings"
-  works here too.
+  Set Make to "Threaded rod". It makes a new, separate part: a rod
+  threaded along its whole length. You choose the diameter (no "auto",
+  since there's no face to measure; it starts at 20 mm), pitch,
+  clearance, hand, Length, Axis (which way it points: X, Y or Z), Base
+  X / Y / Z (where it starts), an optional Body name, and a chamfer for
+  both ends (the same choices as for a face). "Remember Settings/Use
+  Last Settings" works here too, with the rod's own saved settings.
 
   It's useful for:
   - Test prints. Print a short rod and a block with a hole threaded at
@@ -170,6 +218,16 @@ FDM Rod: make a threaded rod
     printer best before printing the real part.
   - Making bolts: make a rod, then add a head to it.
   - Lead screws and other long threaded rods.
+
+Thread diagnostics
+
+  Plugins menu > Thread diagnostics: if the plugin gets a hole or shaft
+  wrong, select its face and run this. It changes nothing and shows the
+  face data the plugin sees, as text to copy and send.
+
+  It can't be a button inside the FDM Threads window: SolidCraft's
+  plugin windows only have Run and Cancel, and only a separate,
+  read-only entry like this one can show its result as text.
 
 
 SIZES
@@ -192,12 +250,14 @@ SIZES
 IF SOMETHING GOES WRONG
 -----------------------
   "This entry needs to be run from the agent or CLI"
-      The plugin is too old for your SolidCraft. Install the newest
-      fdm90-threads.zip.
+      Your SolidCraft is older than 0.46, which can't show this window's
+      settings that appear and disappear. Update SolidCraft, or use FDM
+      90° Threads 1.9.13.
 
-  "select a cylindrical face (a shaft or a hole) first..."
+  "select a cylindrical face (the outside of a shaft or the inside of
+  a hole) first"
       Nothing round was selected. Click the curved side of the shaft or
-      hole before clicking FDM Thread, or type a point into X, Y, Z.
+      hole before clicking FDM Threads.
 
   "no FDM90 size is near it"
       The shaft or hole isn't close to any thread size. Choose the
@@ -232,9 +292,12 @@ Files:
 
   plugin.json
       The plugin's description for SolidCraft: its name and version, the
-      two buttons, the settings each one shows (with the Diameter and
-      Pitch dropdown lists), which SolidCraft commands it may use, and
-      its limits on time and memory.
+      FDM Threads button and Thread diagnostics, the settings the window
+      shows and when each one appears (with the Diameter and Pitch
+      dropdown lists, and which pitches go with which diameter), which
+      SolidCraft commands it may use, and its limits on time and memory.
+      It's generated by gen_manifest.py, so change that and run it
+      rather than editing the lists by hand.
 
   src/plugin.c
       The plugin itself. It:
@@ -256,7 +319,8 @@ Files:
         - saves the settings it used in the design, for "Remember
           Settings/Use Last Settings", and reads them back when that
           box is ticked
-        - or, for FDM Rod, makes the rod first and then does the same
+        - or, with Make on "Threaded rod", makes the rod first and then
+          does the same
 
   src/json.c, src/json.h
       A small tool for reading and writing JSON, the text format the
@@ -284,10 +348,27 @@ Files:
       leaving out sizes over 320 mm and adding 3, 4 and 5 mm. To add or
       remove sizes, change this script and run it again.
 
+  gen_manifest.py
+      Writes the settings in plugin.json from threads_table.h: the
+      Diameter list, and for each pitch the diameters it's offered for.
+
   build.sh
-      Builds the plugin file, fdm90-threads.wasm. It needs three free
-      tools: wasi-sdk (a C compiler for WebAssembly), wit-bindgen and
-      wasm-tools. The script's comments say where it expects them.
+      Builds the plugin file, fdm90-threads.wasm. It needs two free
+      tools: wasi-sdk (a C compiler for WebAssembly) and wasm-tools. The
+      script's first lines say where it expects them.
+
+  icons/
+      The button, Thread diagnostics and dropdown pictures, as SVG in
+      SolidCraft's icon format (64 x 64, paths and circles, colours
+      from its icon palette, so they follow the theme). Drawn by
+      tools_draw_icons.py, which also checks them against SolidCraft's
+      icon rules.
+
+  gen/
+      The C code that connects the plugin to SolidCraft's plugin
+      interface (the command-dialog-plugin world, which adds the window
+      hints), generated from wit/plugin.wit by wit-bindgen. build.sh
+      uses it as it is; you only need wit-bindgen to make it again.
 
   wit/plugin.wit
       SolidCraft's official description of how plugins talk to it. The
@@ -304,9 +385,21 @@ Files:
         check_manifest.py
             Checks plugin.json against SolidCraft's rules, so it will
             install and its settings window will work.
+        hook_hints.py
+            Checks the window's hints for holes, shafts, unclear faces,
+            nothing selected, rods and remembered settings.
+        make_modes.py
+            Checks that Make = "Thread a face" and "Threaded rod" do
+            exactly what 1.9.13's FDM Thread and FDM Rod did.
+        slanted_ends.py, real_block1.py, real_block4.py,
+        real_drawer.py, real_block1_edges.py, real/
+            Holes coming out through angled and rounded faces: made-up
+            test blocks, and the real faces and edges of test blocks
+            and a drawer, as Thread diagnostics showed them.
 
 To rebuild after a change:
-  1. If you changed the sizes: python3 gentable.py
+  1. If you changed the sizes: python3 gentable.py, then
+     python3 gen_manifest.py
   2. ./build.sh
   3. Put plugin.json, README.md and build/fdm90-threads.wasm in a folder
      called fdm90-threads, and zip that folder. That zip is what you
