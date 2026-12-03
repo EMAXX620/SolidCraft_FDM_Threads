@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "fdm90-threads",
+  "name": "FDM Threads",
+  "kind": "plugin",
+  "version": "2.6.0",
+  "licence": "MIT",
+  "min_app_version": "0.53.0",
+  "summary": "Printable 90° trapezoidal threads: cut into any shaft or hole, or make a threaded rod. 3 to 320 mm, 21 clearance classes.",
+  "description": "README.md",
+  "category": "generators",
+  "tags": ["threads", "fdm", "3d-printing", "trapezoidal", "metric", "bolts", "nuts", "threaded-rod"],
+  "permissions": [],
+  "files": [
+    { "asset": "fdm90-threads.zip", "role": "package" },
+    { "path": "docs/cover.png", "role": "image" }
+  ]
+}
