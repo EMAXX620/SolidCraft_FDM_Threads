@@ -3,7 +3,7 @@
   "id": "fdm90-threads",
   "name": "FDM Threads",
   "kind": "plugin",
-  "version": "2.6.0",
+  "version": "2.7.0",
   "licence": "MIT",
   "min_app_version": "0.53.0",
   "summary": "Printable 90° trapezoidal threads: cut into any shaft or hole, or make a threaded rod. 3 to 320 mm, 21 clearance classes.",

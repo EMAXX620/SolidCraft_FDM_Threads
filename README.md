@@ -1,6 +1,5 @@
 # FDM Threads for SolidCraft
 
-
 <img width="1141" height="525" alt="image" src="https://github.com/user-attachments/assets/f0070607-03c7-4f99-b78b-7ce9988485f7" />
 
 A SolidCraft plugin that makes **3D-printable threads**: cut a thread into any
@@ -11,7 +10,7 @@ which print without support whichever way up the part is, and the shallow depth 
 pitch) leaves wide, strong crests and roots. Sizes and clearances match the Fusion 360 thread
 definition `FDM90MetricTrapezoidalThreads.xml`, so parts made in either program screw together.
 
-> Formerly **FDM 90° Threads** (versions before 2.0.0). Current version: **2.6.0**.
+> Formerly **FDM 90° Threads** (versions before 2.0.0). Current version: **2.7.0**.
 
 ## Features
 
@@ -122,15 +121,18 @@ For a rod, use `"make": "rod"` with `rod_length`, `axis` and `base_x` / `base_y`
 Everything is made with ordinary SolidCraft features, grouped in one timeline folder per run (for
 example *FDM90-20x4 0.100e thread*):
 
-- **Cylinder** features to resize the face, only when it isn't already the right diameter;
+- an **Offset Face** to resize the face, only when it isn't already the right diameter. It follows
+  later edits: shorten the extrude a hole is in and the resized wall follows. (With a plain shank,
+  or at an angled or rounded opening, Cylinder features are used instead.)
 - a **Chamfer** at square open ends, or a revolved 45° countersink at angled or rounded ones;
 - one **sketch** of the thread's groove profile (hidden once the thread is made);
 - a **Coil** that sweeps the profile into a groove body, trimmed to the threaded length;
 - a **Combine** that cuts the groove from your part.
 
 Names end in the run's number in the design (for example *… profile (2)*), because SolidCraft
-needs unique names. The plugin doesn't re-run when the design changes. If you resize the cylinder
-later, delete the thread's folder and run it again.
+needs unique names. The plugin doesn't re-run when the design changes. Making the part shorter
+afterwards is fine; if you make it longer or change the hole's diameter, delete the thread's
+folder and run it again.
 
 ## Limitations
 
@@ -184,6 +186,7 @@ check those commands against real face and edge data exported from SolidCraft (`
 - `auto_type.py`, `hook_hints.py`: shaft/hole detection and the window's hints
 - `make_modes.py`: thread and rod output against earlier versions
 - `shank.py`: the plain shank
+- `offset_face.py`: resizing with Offset Face
 
 ## Changelog
 
@@ -196,4 +199,3 @@ See [CHANGELOG.txt](CHANGELOG.txt).
 ## License
 
 [MIT](LICENSE)
-
