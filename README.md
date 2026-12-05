@@ -1,6 +1,6 @@
 # FDM Threads for SolidCraft
 
-<img width="1184" height="709" alt="FDM Threads: threaded parts and TwistLock containers made in SolidCraft" src="docs/FDM_Threads_w_twistlock.png" />
+<img width="1184" height="709" alt="FDM Threads: threaded parts and TwistLock containers made in SolidCraft" src="cover.png" />
 
 A SolidCraft plugin that makes **3D-printable threads**: cut a thread into any
 shaft or hole in your design, or make a new threaded rod. It also makes **twist-lock (bayonet)
