@@ -1,16 +1,17 @@
 # FDM Threads for SolidCraft
 
-<img width="1141" height="525" alt="image" src="https://github.com/user-attachments/assets/f0070607-03c7-4f99-b78b-7ce9988485f7" />
+<img width="1184" height="709" alt="FDM Threads: threaded parts and TwistLock containers made in SolidCraft" src="docs/FDM_Threads_w_twistlock.png" />
 
 A SolidCraft plugin that makes **3D-printable threads**: cut a thread into any
-shaft or hole in your design, or make a new threaded rod.
+shaft or hole in your design, or make a new threaded rod. It also makes **twist-lock (bayonet)
+lids** for containers (Make = **TwistLock lid**).
 
 The threads are the **FDM 90° metric trapezoidal** family. A 90° included angle gives 45° flanks,
 which print without support whichever way up the part is, and the shallow depth (a quarter of the
 pitch) leaves wide, strong crests and roots. Sizes and clearances match the Fusion 360 thread
 definition `FDM90MetricTrapezoidalThreads.xml`, so parts made in either program screw together.
 
-> Formerly **FDM 90° Threads** (versions before 2.0.0). Current version: **2.7.0**.
+> Formerly **FDM 90° Threads** (versions before 2.0.0). Current version: **2.9.3**.
 
 ## Features
 
@@ -34,11 +35,14 @@ definition `FDM90MetricTrapezoidalThreads.xml`, so parts made in either program 
 - **Tidy timeline**: each run is one undo step, grouped in one named timeline folder, built from
   ordinary SolidCraft features you can edit, suppress or delete.
 - **Thread diagnostics** (Plugins menu): a read-only report on the selected face, for bug reports.
+- **TwistLock lid** (Make choice, 2.8.0+): pick a container's neck and its lid, and it adds lugs to the neck and
+  tabs to the lid, so the lid pushes on and locks with a turn. See below.
 
 ## Requirements
 
 - SolidCraft desktop **0.46 or newer** (icons and choice pictures need 0.44+, the live hints need
   the `dialog@0.1` hook). On SolidCraft 0.45, use version 1.9.13.
+- FDM TwistLock (Make = TwistLock lid) is checked on SolidCraft 0.54.
 
 ## Install
 
@@ -87,6 +91,36 @@ the minor diameter for a hole. For example, a 20 mm shaft at clearance 0.100 is 
 Set **Make** to *Threaded rod*, then choose the diameter, pitch, clearance, hand, **Length**,
 **Axis** (X/Y/Z), **Base X/Y/Z**, an optional **Body name** and the chamfer. The rod is threaded
 along its whole length.
+
+### FDM TwistLock: a twist-lock lid
+
+In the **FDM Threads** window, set **Make** to **TwistLock lid**.
+
+1. Draw the container with a round neck and the lid with a round skirt that fits over it, as two
+   bodies. The skirt's hole can be the same size as the neck: the plugin makes room. Either part
+   can lie either way up (the lid upside down, as you'd print it).
+2. Set **Make** to **TwistLock lid**, click the **Neck and lid** box, and pick the outside of the
+   neck and the inside of the lid's skirt, in either order. The grey lines under the settings show which is the neck and which is the lid,
+   how the lid sits, any boring, and what `auto` picks.
+3. Click **Run**.
+
+It adds lugs to the neck (a stop wall, and a ledge with a 45° underside) and tabs at the lid's rim
+(with a 45° top), boring the lid's hole first if needed. Optional **click detents** (a small rib
+behind each locked tab) click the lid shut. Printed with the container on its base and the lid on
+its top, nothing needs supports. Push the lid on with its tabs between the lugs, and turn it until
+it stops.
+
+| Setting | What it does |
+|---|---|
+| **Neck and lid** | The outside of the neck and the inside of the lid, on two bodies, either order. |
+| **Locking Tab Style** | **Bayonet** (default): long ledges, optional click detents. **BumpLug**: a short, quick twist; wide stop blocks, ledges, and a round bump in each pocket that the tab's rounded corners ride over and its groove clicks onto, for a firm close with no slop. |
+| **Locking tabs** | 2 to 12 (default 3). |
+| **Lugs to neck top** | Off (default): lugs stop just above the ledge. On: they run up to the top of the neck. |
+| **Turn to lock** | `auto`, 1/4, 1/6, 1/8, 1/12 or 1/16 turn. `auto`: Bayonet takes the longest turn that leaves tabs as wide as the turn (3 tabs: 1/6 turn on a 72 mm neck); BumpLug the shortest (1/16). |
+| **Turn to close** | Clockwise (default) or counterclockwise, looking at the lid's top. |
+| **Tab depth** | How far the lugs and tabs reach (default 1.8 mm). |
+| **Clearance** | Gap between tab and neck, and tab and ledge (default 0.2 mm). |
+| **Click detents** | Bayonet only, on by default. |
 
 ### Tips for printing
 
@@ -164,6 +198,7 @@ zip that folder.
 | Path | Contents |
 |---|---|
 | `src/plugin.c` | The plugin |
+| `src/twistlock.inc` | FDM TwistLock |
 | `src/json.c` | A small JSON reader and writer |
 | `threads_table.h` | The thread table, generated from the Fusion 360 XML by `parse.py` and `gentable.py` |
 | `gen_manifest.py` | Generates `plugin.json` (the window's settings) from the thread table |
@@ -187,6 +222,7 @@ check those commands against real face and edge data exported from SolidCraft (`
 - `make_modes.py`: thread and rod output against earlier versions
 - `shank.py`: the plain shank
 - `offset_face.py`: resizing with Offset Face
+- `twistlock.py`: FDM TwistLock on a real container and lid
 
 ## Changelog
 
