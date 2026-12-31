@@ -1,0 +1,1032 @@
+FDM THREADS PLUGIN FOR SOLIDCRAFT (FDM 90° THREADS BEFORE 2.0.0) - CHANGELOG
+Versions 1.3.2 to 2.9.4
+======================================================================
+
+To update to any version: in SolidCraft, open Preferences > Plugins,
+click Remove on "FDM Threads" ("FDM 90° Threads" before 2.0.0), then
+install the new fdm90-threads.zip. Threads made with an older version
+stay as they were; to give them a newer version's changes, delete their
+features and run the plugin again.
+
+
+2.9.4
+-----
+Fixed (GitHub issue #2, thanks to moepitman)
+  - TwistLock lid refused containers without a square step at the base
+    of the neck: "the neck is open at both ends". It looked only for a
+    flat face level with the neck's end. It now also takes:
+      - a straight-sided cup: the closed end is found by looking for
+        the floor. The lid rests on the cup's top. Each lug's stop wall
+        starts at the lid's rim on a 45° underside, not down at the
+        cup's base;
+      - a fillet or a slope at the base of the neck: the lid's rim sits
+        where its tabs meet it, and the stop walls stand on it, 0.2 mm
+        into it all the way across.
+  - A lid with a rounded or bevelled ceiling edge failed the same way
+    ("the lid's hole goes right through"). It now works, and the
+    lid's height allows for the neck meeting the rounded edge.
+  - On a container open at both ends with a floor in the middle, the
+    lid goes on the end nearer to where you clicked.
+Changed
+  - A plain tube is still refused, now saying what's missing: a floor,
+    or a shoulder at the base of the neck. A lid deeper than a
+    straight-sided container is refused with both sizes.
+  - Containers with a square step are made exactly as in 2.9.3.
+Tested
+  - test/necks.py (new) checks all of these in both styles; the mock
+    host can now answer point checks from a part's real profile
+    (MOCK_SOLID). The other tests pass. test/make_modes.py wasn't run:
+    it needs a 1.9.13 build to compare with. The thread and rod code
+    is unchanged.
+  - In SolidCraft 0.77: a straight cup, a 2 mm fillet, a 45° slope and
+    a lid with a 3 mm rounded ceiling edge, with lid copies seated on
+    each. Open and locked: clear (BumpLug: only its light press on the
+    bumps). Lifted while locked: the ledges hold it. Turned too far:
+    the stop walls stop it. Pushed down: it rests where it should.
+  - Not yet printed.
+
+
+2.9.3
+-----
+Added
+  - TwistLock lid has a "Lugs to neck top" setting. Off (the default),
+    each lug's wall and ledge stop just above the ledge, as high as
+    they need (max(1.6 mm, tab depth) over the ledge's underside), as
+    Bayonet always did. On, they run all the way up to the top of the
+    neck, as 2.9.1 and 2.9.2 did for BumpLug. It works for both styles.
+  - BumpLug on a short neck still fits: where the neck isn't tall
+    enough for the usual ledge, the lugs stop at the neck's top (the
+    ledge needs at least 1.2 mm there).
+  - From the agent or CLI: "full_height": true or false.
+Tested
+  - test/twistlock.py: by default BumpLug's lugs stop 1.8 mm above the
+    ledge's underside; with Lugs to neck top, both styles' lugs reach
+    the neck's open end. Every earlier test still passes.
+  - SolidCraft's Check Plugin passes the package.
+
+
+2.9.2
+-----
+Changed
+  - BumpLug looks smooth. Its curved shapes were drawn as many short
+    straight segments, so they showed as ridged facets:
+      - each bump is now a real Cylinder, with the part inside the neck
+        cut away by a second Cylinder (so it still can't break through
+        a thin neck wall);
+      - the lid's tabs are now one plan outline, drawn in one sketch with
+        true arcs: the sides, the rounded inner corners (fillets that
+        meet the sides and the inner face exactly) and the groove. It is
+        extruded and intersected with the tab's revolved profile, which
+        gives the 45° top. Cutting the corners away separately failed in
+        SolidCraft's kernel where the arcs met the faces tangentially.
+  - Bayonet's click detents are made the same way as the bumps (a
+    Cylinder, trimmed inside the neck).
+  - The bump now sits in the tab's groove properly. In 2.9.1 the groove
+    was 0.2 mm deep and only 1.4 mm tall, while the bump stood 0.6 mm
+    and ran the full pocket height, so it pressed 0.4 mm and didn't
+    nest. The groove is now the bump's own shape (r 1.5 mm), runs the
+    tab's full height, and is 0.15 mm shallower than the bump stands
+    (0.45 mm deep at the default clearance). Locked, the bump sits
+    centred in it with a light 0.15 mm press: no slop, and you feel it
+    click as it drops in.
+Tested
+  - test/twistlock.py checks the outline's arcs (corner fillets
+    touching the inner face and sides, groove centred and 0.45 mm
+    deep), the bump's Cylinder and trim, and the detents. Every earlier
+    test still passes.
+  - In SolidCraft 0.54, a dry run (nothing kept) at your STLs' size
+    (54 mm neck, 58 mm lid hole) with lid copies seated on the neck:
+      - the lid is all true cylinders, cones and planes (no faceting);
+      - open: no contact;
+      - halfway: only the rounded tab corner touching the bump;
+      - locked: each bump centred in its groove, a light press
+        (1.6 mm³ in all), about twice that 2° either side, so it clicks
+        in;
+      - turned too far: hits the stop block.
+  - SolidCraft's Check Plugin passes the package.
+
+
+2.9.1
+-----
+Changed
+  - BumpLug now matches the BodyV2/TopV2 STLs much more closely:
+      - one round bump in the middle of each pocket (where the 2.9.0
+        version had two pads), standing 0.8 mm off the neck, so
+        0.8 mm minus the clearance into the tab's path (0.6 mm at the
+        default 0.2 mm);
+      - the lid's tabs have rounded inner corners in plan, so they
+        ride up over the bump as the lid turns, and a 0.2 mm groove
+        across their middle that the bump clicks into when locked
+        (it still presses 0.4 mm there: firm, no slop);
+      - the stop blocks and ledges run up to the top of the neck, as
+        on the STLs, and the ledge's 45° underside sits 0.1 mm (half
+        the clearance) over the tab's top, so there is less axial
+        play. A neck needs 0.7 mm less height than in 2.9.0, so
+        BumpLug now fits the STLs' own 4.7 mm neck.
+Fixed
+  - Click detents (Bayonet) and BumpLug's bumps are now made as a
+    rounded rib that stands only on the outside of the neck. Before,
+    they were whole cylinders, which could break through the inside
+    of a thin neck wall.
+
+
+2.9.0
+-----
+Added
+  - TwistLock lid has a Locking Tab Style setting: Bayonet (as in
+    2.8.x, the default) or BumpLug, a new style that works like the
+    BodyV2/TopV2 STLs:
+      - each lug is a wide stop block (about 10 mm, 5.5 x the tab
+        depth, at least 6 mm) and a short ledge with a 45° underside;
+      - two small round pads (1 mm ribs along the neck) sit under each
+        ledge, inside where a locked tab rests. The tab is pressed on
+        them, so the lid closes firmly with no slop;
+      - the pads stand 0.5 mm minus the clearance into the tab (0.3 mm
+        at the default 0.2 mm), at least 0.1 mm. More clearance makes
+        them gentler;
+      - auto turn picks the shortest turn: 1/16 (22.5°) with 3 tabs on
+        a 72 mm neck, close to the STLs' 20°;
+      - Click detents are hidden for BumpLug; the pads do their job.
+  - Left out from the STLs: a 0.2 mm rise on the neck beside each stop
+    block. Its purpose isn't clear, and it can't be made with Revolve
+    the way the rest is.
+  - From the agent or CLI: "style": "bayonet" or "bumplug".
+Tested
+  - test/twistlock.py checks BumpLug: the turn, block, ledge and pads,
+    the pads easing with more clearance, counterclockwise, the hints,
+    and refusing an unknown style. Every earlier test still passes.
+  - In SolidCraft 0.54, a dry run (nothing kept) on a 72 mm container
+    and lid like your Untitled pair, with BumpLug's commands and lid
+    copies seated on the neck:
+      - nothing collides open or dropping on;
+      - locked, only the six pads press into the tabs (1.8 mm³ in
+        all);
+      - a turn past locked hits the stop blocks.
+  - SolidCraft's Check Plugin passes the package.
+  - Not yet printed. How tight the pads feel is the thing to try first.
+
+
+2.8.1
+-----
+Changed
+  - FDM TwistLock is now a Make choice in the FDM Threads window: Thread
+    a face, Threaded rod, or TwistLock lid (with its own picture). The
+    window shows only the chosen one's settings.
+  - The ribbon is back to one plain FDM Threads button, with no
+    drop-down. SolidCraft draws a plugin's drop-down with its arrow
+    beside a one-line label, cut "FDM Threads" to "FDM Thre...", and
+    opened the menu on either half. A plugin can't change any of that.
+  - With TwistLock lid, click the Neck and lid box before picking the
+    two faces. When the window opens, whatever is selected goes into
+    the Face box used by Thread a face.
+  - From the agent or CLI it's the thread entry with "make":
+    "twistlock". Its clearance is "tl_clearance", because "clearance"
+    is the threads' clearance class. The separate twistlock entry is
+    gone.
+  - The lugs, tabs and detents are made exactly as in 2.8.0.
+Tested
+  - test/twistlock.py now goes through Make = TwistLock lid, and every
+    test passes.
+  - SolidCraft's Check Plugin passes the package.
+  - The SolidCraft run on your container and lid wasn't repeated: by
+    then testprint was the open design. The TwistLock code is
+    unchanged from the 2.8.0 runs.
+
+
+2.8.0
+-----
+Added
+  - FDM TwistLock: makes a container and a lid into a twist-lock
+    (bayonet) pair. Pick the outside of the container's neck and the
+    inside of the lid's skirt, on two bodies, in either order.
+  - The plugin works out:
+      - which pick is the neck and which is the lid (shaft or hole);
+      - which end of the neck is open, and which end of the lid's hole
+        is its rim, so either part can lie either way up;
+      - where the rim sits once the lid is on: on the shoulder, or the
+        lid's top on the neck's top.
+    The window's grey lines say all this, and what "auto" picks, before
+    you run it.
+  - On the neck it makes lugs: a stop wall, and beside it a ledge with
+    a 45° underside.
+  - In the lid it makes tabs at the rim, each with a 45° top. If the
+    lid's hole is too small for the lugs, it bores it out first with
+    Offset Face. It refuses if that would leave the lid a wall under
+    0.6 mm.
+  - Optional click detents: a small round rib on the neck behind each
+    locked tab.
+  - Settings: Locking tabs (2 to 12, default 3), Turn to lock (auto,
+    1/4, 1/6, 1/8, 1/12 or 1/16 turn), Turn to close (clockwise or
+    counterclockwise), Tab depth (default 1.8 mm), Clearance (default
+    0.2 mm) and Click detents (on).
+  - "auto" takes the longest turn that leaves the tabs as wide as the
+    turn: 3 tabs on a 72 mm neck get a 1/6 turn, 4 tabs a 1/8 turn.
+  - A chosen turn that leaves narrow tabs gets a note. One that leaves
+    tabs under 5 mm wide is refused, naming the longest turn that fits.
+  - A neck too short for the tabs and ledges is refused, saying how
+    much it needs.
+  - It's all one timeline folder, "TwistLock", with its sketches hidden.
+Changed
+  - The FDM Threads ribbon button is now a drop-down with FDM Threads
+    and FDM TwistLock (SolidCraft's ribbon groups). In the Plugins menu
+    both are under FDM Threads, beside Thread diagnostics.
+  - The plugin also uses solid.pattern.circular. Remove 2.7.0 in
+    Preferences > Plugins before installing.
+  - FDM Threads itself is unchanged from 2.7.0.
+Tested
+  - In SolidCraft 0.54, with this package (under a test id, so your
+    installed copy wasn't touched), on your Untitled design. It was
+    run on Body1 and Body2 (upright, 3 tabs, clockwise), and on Body1
+    (2) and Body2 (2) (lid upside down, 4 tabs, counterclockwise).
+    Then copies of each lid were seated on the neck:
+      - no collision open, dropping on, or locked;
+      - a turn past locked hits the stop walls;
+      - midway, the tab rides over the detent.
+    Each run was undone afterwards.
+  - test/twistlock.py checks the same with the real faces, plus the
+    hints and refusals. Every earlier test still passes.
+  - SolidCraft's Check Plugin passes the package, with the drop-down
+    and icons.
+  - Not yet printed.
+
+
+2.7.0
+-----
+Fixed
+  - Threading a hole drawn bigger than the thread needs (a 12 mm hole
+    for FDM90-12x3), then shortening a feature before the thread (the
+    top extrude, 10 mm to 5 mm), left a threaded ring standing above
+    the part, and the chamfer failed with "the reference ... no longer
+    exists". The hole was narrowed by joining a Cylinder of fixed
+    height, which kept its old height.
+Changed
+  - The face is now resized with SolidCraft's Offset Face (named
+    "... thread narrow", "bore", "turn-down" or "build-up"), which
+    moves the face itself. It refers to the face by name, so it
+    follows later edits: shorten the extrude and the narrowed wall
+    shortens with it, and the chamfer moves down to the new top.
+  - Used when the whole face is threaded and both ends are square or
+    joined to the part. With a plain shank, or at an angled or rounded
+    opening, the Cylinder method stays as before.
+  - Still fixed: the thread's spiral has the length it was made with.
+    Shortening is fine (the extra just cuts air past the new top);
+    lengthening leaves the new part plain, and a plugin can't re-run
+    itself, so delete the thread's folder and run it again.
+  - The plugin now also uses the solid.offset_face command. Remove
+    2.6.0 in Preferences > Plugins before installing.
+Tested
+  - In SolidCraft 0.54 on a copy of your tube (15 mm, 12 mm hole, 40 mm
+    plus a 10 mm extrude): the plugin's commands, replayed, then the
+    extrude edited to 5 mm. The part ends at the new top with nothing
+    above it, the chamfer follows, and no feature errors. Offset Face
+    on a shaft standing on a base, in and out, also followed an edit.
+    test/offset_face.py checks the commands; every earlier test still
+    passes. SolidCraft's Check Plugin passes the package.
+
+
+2.6.0
+-----
+Changed
+  - "Length" is now "Plain shank length", as in Bolt & Nut Designer.
+    Leave it empty to thread the whole face. Otherwise that many mm
+    stay smooth at the head side and the thread runs from there to the
+    tip.
+  - The head side is the end joined to the part: a shaft's base, a
+    blind hole's floor. If both ends are open (a through hole) or both
+    are joined, it is the end farther from where you picked the face,
+    so the thread starts at the end you clicked near.
+  - A shank that leaves less than one pitch to thread stops the run
+    with a message naming the setting.
+  - Only for Thread a face; Threaded rod is unchanged.
+Removed
+  - "Thread ends". The thread now always runs fully out at the open
+    end(s), which is what "both" (the default) did. With a plain
+    shank, the thread stops at the shank.
+  - From the agent or CLI, "ends" and "length" are gone; use "shank".
+    Saved "Remember Settings" from older versions still load; their
+    ends and length are ignored.
+Tested
+  - test/shank.py with your Body1's real faces and edges (a 12 mm shaft
+    on a base): an 8 mm shank leaves z 5-13 smooth at the base and
+    threads 13-25 to the tip, wherever the face is picked, with the
+    chamfer only at the tip. On the drawer's through hole the smooth
+    part goes at the end away from the pick. No shank threads the
+    whole face; a too-long one is refused. Every earlier test still
+    passes. SolidCraft's Check Plugin passes the package. Not yet run
+    in SolidCraft's window itself.
+
+
+2.5.0
+-----
+Fixed
+  - The grey "auto uses ..." lines didn't change when you clicked a
+    different face with the window open (select a shaft, open FDM
+    Threads, then click a hole: it still said external). SolidCraft
+    re-checks the window only when one of its settings changes, and a
+    selection in the viewer isn't one.
+  - So the window now has a Face box (a pick box, like Chamfer's Edges)
+    below Make. It starts with what was selected when the window
+    opened; clicking another face while the window is open replaces it,
+    which is a change to the window, so the lines follow at once. The
+    thread is cut on the face in this box. Run stays off until a face
+    is picked; a flat face gets a line saying to pick a round one.
+  - Only for Thread a face: the box is hidden for Threaded rod.
+Changed
+  - From the agent or CLI, the face is passed in "face", as SolidCraft's
+    selection reference ({"type": "face", "body", "index", "point"});
+    SolidCraft requires it there, as the window does.
+Tested
+  - test/hook_hints.py and test/auto_type.py: a picked face makes
+    exactly what the selected face made in 2.4.0, the lines follow the
+    pick even with nothing selected in the viewer, and a picked flat
+    face is refused, naming Face. Every earlier test still passes.
+    SolidCraft 0.53's Check Plugin passes the package. Not yet tried in
+    SolidCraft's window itself.
+
+
+2.4.0
+-----
+Added
+  - The window now shows what each "auto" will use. A grey line under
+    Thread type, Diameter and Pitch reads, for example, "auto uses
+    internal: the face is a hole", "auto uses 20 mm (the face is
+    20.00 mm across)" and "auto uses 3 mm". For a threaded rod, Pitch
+    shows the pitch auto takes for the chosen diameter. With Remember
+    Settings ticked, the lines follow the saved settings and start
+    "Remembered setting:". If nothing is selected they say to select a
+    shaft or hole; if auto can't tell shaft from hole, they say so.
+  - The lists themselves still read "auto": SolidCraft lets a plugin
+    add a line under a setting while the window is open, but not
+    rename a list's choices.
+  - It uses SolidCraft's dialog hook (the dialog@0.1 capability,
+    SolidCraft 0.46 or newer), which runs read-only: it looks at the
+    selection, the face, and the saved settings, and changes nothing.
+    The lines update whenever a setting changes; select the face before
+    opening the window, as a new selection alone may not refresh them.
+  - Remove 2.3.0 in Preferences > Plugins before installing: the plugin
+    asks for the new capability.
+Source
+  - wit/plugin.wit adds the dialog-provider interface and the
+    command-dialog-plugin world to the 0.1 package, as SolidCraft's own
+    host does; gen/ and build.sh are regenerated for it. The test
+    driver can call the hook (driver --hook), and test/hook_hints.py
+    checks it.
+Tested
+  - test/hook_hints.py with block 1's real faces: every hint above, and
+    the hook calls only read-only commands. Every earlier test still
+    passes. SolidCraft 0.53's Check Plugin passes the package and
+    recognises the hook. Not yet seen in SolidCraft's window itself.
+
+
+2.3.0
+-----
+Removed
+  - The Body and Point on face X / Y / Z settings. They let you name the
+    face by typing a point on it instead of selecting it, which nobody
+    needs in the window: the selected face is always used now.
+  - SolidCraft can't keep a setting out of the window but still accept
+    it from a script (a hidden setting's value is dropped either way),
+    so they're gone for scripts and agents too. An agent selects the
+    face first with SolidCraft's select.set (a body and a point on the
+    face) and then runs FDM Threads.
+  - The "select a cylindrical face" message no longer mentions typing a
+    point.
+Tested
+  - Every earlier test still passes; SolidCraft 0.53's Check Plugin
+    passes the package.
+
+
+2.2.0
+-----
+Added
+  - Thread type "auto", now the default: the plugin looks at the face
+    you selected and threads a shaft externally and a hole internally,
+    so you no longer pick the type by hand. It asks SolidCraft's
+    inspect.classify_points (read-only) whether two points just inside
+    and just outside the face's radius, beside where you picked it,
+    are in the part: material inside means a shaft, outside a hole. If
+    that's unclear (the probe lands on a slot, say), it tries three
+    more directions round the hole, then stops before making anything
+    and asks you to choose external or internal.
+  - "external" and "internal" still work as before. "auto" has its own
+    picture in the list: a pointer on a threaded face.
+  - With Remember Settings, "auto" is what's saved, so each remembered
+    run checks its own face.
+  - The plugin now also uses the inspect.classify_points command.
+    Remove 2.1.0 in Preferences > Plugins before installing.
+Tested
+  - Block 1's hole with "auto" makes exactly what "internal" makes, and
+    the same face answered as a shaft exactly what "external" makes;
+    an unclear face stops with the message and makes nothing
+    (test/auto_type.py). The check itself was tried in SolidCraft 0.53
+    on a 12 mm shaft: material just inside the radius, none just
+    outside. SolidCraft 0.53's Check Plugin passes the package. Every
+    earlier test still passes.
+
+
+2.1.0
+-----
+Added
+  - Icons. The FDM Threads button (ribbon, Plugins menu and window
+    header) shows a printer nozzle over a bolt whose threaded sides are
+    orange. Thread diagnostics shows a magnifier over a thread.
+  - Pictures in the lists: Make shows a block with a threaded hole
+    (Thread a face) and a threaded rod (Threaded rod); Thread type
+    shows a bolt (external) and a nut (internal).
+  - They're SVGs in the package's icons/ folder, named with SolidCraft's
+    x-solidcraft-icon. They're drawn in SolidCraft's icon format: a
+    64 x 64 grid, paths and circles, round strokes, and colours from
+    its icon palette (the theme's line colour, and its orange), so
+    they follow the light and dark themes like SolidCraft's own icons.
+    SolidCraft 0.44 or newer draws them; older versions keep the plain
+    plug icon. Nothing else changes: the same settings and values, and
+    threads and rods come out exactly as in 2.0.2.
+Source
+  - tools_draw_icons.py draws the icons and checks them against
+    SolidCraft's icon rules; gen_manifest.py names them in plugin.json.
+Tested
+  - SolidCraft 0.53's own Check Plugin on the 2.1.0 zip: no problems,
+    images included. Every earlier test still passes.
+
+
+2.0.2
+-----
+Fixed
+  - Test block 1 still failed in SolidCraft 0.48 with 2.0.1, now with
+    just "solid.chamfer failed: SMLib chamfer: operation: SMLib failed
+    (status 1001)". 2.0.1 had picked every edge of the opening's rim, so
+    SolidCraft's Chamfer simply can't chamfer this rim. It has now failed
+    on angled or rounded openings in three different ways across
+    SolidCraft versions.
+  - So every opening that isn't square now gets the 45° countersink
+    (a sketch and a Revolve) that rounded openings have had since 1.9.4
+    and single-slope openings since 1.9.11: full size at the opening's
+    highest point, where the edge is sharp, fading out towards the low
+    side. On block 1 it's full size across the flat top. Square ends
+    keep Chamfer.
+Tested
+  - Block 1's faces and edges from SolidCraft 0.48 (test/real/
+    block1_048.json): a countersink at the opening's highest point
+    (z = 45) and Chamfer asked only for the square bottom. Blocks 1 and
+    4, the drawer and the synthetic blocks still pass. Not yet run in
+    SolidCraft itself.
+
+
+2.0.1
+-----
+Fixed
+  - Test block 1 (a hole coming out across the ridge between a 45°
+    slope and a flat top) failed in SolidCraft 0.48 with "solid.chamfer
+    failed: ... a picked edge continues tangentially into the edge at
+    ..., which is not blended with it". The opening's edge on the slope
+    is split in two where the hole's cylinder has its seam, and the two
+    pieces run smoothly into each other. The plugin gave Chamfer one
+    point per face the opening crosses, so it picked only one of them,
+    and SolidCraft 0.48 won't stop a chamfer at a smooth join.
+  - Now, just before chamfering, the plugin looks up the body's edges
+    as they are then (after the hole is narrowed or the shaft turned
+    down) and gives Chamfer a point on every edge of the opening:
+    each piece of its rim, but not the seam line along the hole. If it
+    finds none, it uses the points it worked out before.
+Tested
+  - Block 1's real faces, with the edges its narrowed 18.7 mm opening
+    has (two smoothly joined arcs on the slope, one on the top, the
+    bottom circle and the seam line), including edges whose reported
+    mid points sit 0.08 mm off the curve as on the drawer's slope: one
+    point on each rim edge, none on the seam (test/real_block1_edges.py).
+    Every earlier test still passes. Not yet run in SolidCraft itself.
+
+
+2.0.0
+-----
+Needs SolidCraft 0.46 or newer, as FDM Bolt & Nut Designer 3.x does.
+On SolidCraft 0.45, keep using 1.9.13.
+
+Changed
+  - Renamed from "FDM 90° Threads" to "FDM Threads". Remove FDM 90°
+    Threads in Preferences > Plugins before installing, or SolidCraft
+    keeps both.
+  - One FDM Threads button replaces FDM Thread and FDM Rod. Its first
+    setting, Make, picks "Thread a face" (the default) or "Threaded
+    rod", and the window shows only that choice's settings: Thread
+    type, Thread ends, Length and the point on the face for a face;
+    Length, Axis, Base X/Y/Z and Body name for a rod. In the Plugins
+    menu it's "FDM Threads", beside Thread diagnostics.
+  - Diameter shows just the size, for example "20 mm", and Pitch offers
+    only that diameter's pitches: auto, 2, 3 or 4 for 20 mm. With
+    Diameter on "auto" (faces only), Pitch lists every pitch, as
+    before.
+  - Chamfer size only shows when Chamfer is "custom".
+  - A rod's diameter starts at 20 mm when Make is switched to "Threaded
+    rod"; "auto" is only offered for a face.
+  - Remember Settings/Use Last Settings keeps faces and rods apart, as
+    FDM Thread and FDM Rod did, so their saved settings carry over,
+    including older "20 mm  (pitch 2, 3, 4)" labels. New saves use
+    "20 mm".
+  - From the agent or CLI, a rod is the "thread" entry with
+    "make": "rod", its length "rod_length" and its base "base_x",
+    "base_y" and "base_z". The "rod" entry is gone.
+Not changed
+  - Thread diagnostics stays a separate Plugins menu item. SolidCraft's
+    plugin windows have only Run and Cancel, so it can't be a button
+    inside the FDM Threads window, and only a separate read-only entry
+    can show its result as text.
+  - The threads and rods themselves: Make = "Thread a face" and
+    "Threaded rod" send SolidCraft exactly the same commands as 1.9.13's
+    FDM Thread and FDM Rod did (test/make_modes.py).
+Source
+  - gen_manifest.py now writes the window's settings in plugin.json from
+    the thread table. The source zip now includes gen/, the generated C
+    bindings build.sh needs; earlier source zips left it out, so they
+    couldn't be built as they were.
+Tested
+  - plugin.json against the dialog and conditional-setting rules in
+    SolidCraft 0.46.2's own code (test/check_manifest.py), and every
+    earlier test. Not yet run in SolidCraft itself.
+
+
+1.9.13
+------
+Fixed
+  - The drawer's two holes still failed in 1.9.11 with "solid.chamfer
+    failed: ... two side lines pass through one point". Thread
+    diagnostics showed why: the plugin couldn't work out either end of
+    the hole, so it treated the angled top as a square end and asked
+    SolidCraft's Chamfer for it.
+  - The drawer's slope is a Chamfer feature's face, which SolidCraft
+    keeps as an approximate (spline) surface. The edges where the hole
+    meets it are approximate too, and the mid points SolidCraft reports
+    for them sit 0.05 to 0.08 mm off the hole's radius. The plugin only
+    took an edge as part of the hole's opening if its mid point was
+    within about 0.03 mm, so it missed the whole opening.
+  - Now an edge also counts when both of its ends are on the hole's
+    surface and its mid point is close to it. Both ends of the drawer's
+    holes are found: the top on the 45° slope (it gets the 1.9.11
+    countersink), the bottom on the base (a normal Chamfer).
+Tested
+  - With both drawer holes' real faces and edges (test/real/drawer.json,
+    test/real_drawer.py): the countersink sits at the opening's highest
+    point, Chamfer is only asked for the bottom circle, and the 14 mm
+    hole is narrowed to 12.7 mm right up to the slope with nothing
+    sticking out. Blocks 1 and 4 and the synthetic blocks still pass.
+    Not yet run in SolidCraft itself.
+
+
+1.9.12
+------
+Added back
+  - Plugins menu > Thread diagnostics (removed in 1.9.10), to collect
+    the real face data for the drawer's two holes, which still fail
+    with the same chamfer error in 1.9.11. FDM Thread and FDM Rod are
+    unchanged from 1.9.11.
+
+
+1.9.11
+------
+Fixed
+  - A hole coming out at an angle on a single flat face (the drawer's
+    two holes on its 45° slopes) failed with "command solid.chamfer
+    failed: SMLib chamfer: operation: the blend failed (status 1001):
+    two side lines pass through one point". The opening's edge there is
+    one closed ellipse, which SolidCraft's Chamfer can fail on.
+  - Such an opening now gets the 45° countersink used at rounded
+    openings since 1.9.4, revolved from a sketch: full size at the
+    opening's highest point, where the edge is sharp, running out
+    towards the low side, where the edge is already blunt.
+  - Square openings, and openings across a ridge between two flat
+    faces (test block 1), keep the Chamfer on the edge.
+Tested
+  - With the drawer's hole shape (14 mm on a 45° slope, FDM90-14x3):
+    the countersink sits at the opening's highest point and only the
+    square bottom end uses Chamfer. Blocks 1 and 4 (real data) and the
+    synthetic blocks still pass. Not yet run in SolidCraft itself.
+
+
+1.9.10
+------
+Removed
+  - The Thread diagnostics item in the Plugins menu. It was only needed
+    to collect face data from the test blocks. FDM Thread and FDM Rod
+    work exactly as in 1.9.9.
+Tested
+  - With block 1's real faces and edges from SolidCraft too
+    (test/real/block1.json, test/real_block1.py): the hole is narrowed
+    up to the angled face and the flat top with nothing sticking out,
+    and every chamfer point lies on the real edge.
+
+
+1.9.9
+-----
+Fixed
+  - Where a round runs smoothly into a flat face (test block 4), the
+    plugin again treats the round as the surface only up to the line
+    where it meets the flat. 1.9.7 had switched this off with the rest
+    of 1.9.6, but block 4's real face data (from Thread diagnostics)
+    shows it's needed: without it the round's curve was taken to carry
+    on under the flat strip, which narrowed a 20 mm hole only partly
+    there and sized the countersink from the wrong height.
+Tested
+  - With block 4's real faces and edges from SolidCraft
+    (test/real/block4.json, test/real_block4.py): the narrowed wall
+    reaches the surface all the way round, nothing sticks out, and the
+    countersink sits at the opening's highest point (z = 45).
+Not changed
+  - The groove trim from 1.9.6 stays off. Block 4's data shows the trim
+    steps were geometrically right; SolidCraft most likely failed doing
+    the booleans between the thread's helical groove and the large
+    trimming cylinders, which the plugin's tests can't run. So the tiny
+    notch beside an angled or rounded opening can still appear.
+
+
+1.9.8
+-----
+Fixed
+  - Thread diagnostics failed with "permission denied: edit command
+    selection.get from read entry". SolidCraft counts selection.get as
+    an edit command, which a read-only entry may not use. Diagnostics
+    now reads the selected face from document.inspect, which is
+    read-only. FDM Thread and FDM Rod are unchanged from 1.9.7.
+
+
+1.9.7
+-----
+Fixed
+  - Back to the 1.9.4 behaviour at angled and rounded openings, which
+    worked in SolidCraft on all four test blocks. 1.9.6's groove trim
+    removed far too much in SolidCraft: block 1 failed with "the
+    intersection is empty: nothing of `... thread groove (4)` would
+    remain", block 4's thread came out smooth, and block 3's too
+    shallow to take a bolt. None of that showed in the stand-in for
+    SolidCraft, so its picture of these faces differs from the real
+    one somewhere.
+  - So the small notch beside block 4's opening can come back; that
+    fix waits for real face data.
+Added
+  - Plugins menu > Thread diagnostics: select a hole or shaft face and
+    run it. It changes nothing; it shows what the plugin works out
+    about the face and its two ends, and the raw faces and edges of the
+    body, as text to copy. With that, a design the plugin gets wrong
+    can be rebuilt exactly in its tests.
+
+
+1.9.6
+-----
+Fixed
+  - 1.9.5's lead-in recess stopped the thread short of the opening on
+    its high side. The recess is gone: threads run the full pocket
+    again.
+  - The notch it was meant to stop (a thread turn breaking through the
+    surface just outside an angled or rounded opening) is now stopped
+    another way. At such an opening, the groove is trimmed to stay one
+    thread depth inside the surface (0.5 mm for FDM90-10x2) all the way
+    round, before it's cut. So the thread reaches to within that depth
+    of the surface everywhere, and no turn can break through on its
+    own. Flat faces are trimmed with a Cylinder standing on the face;
+    rounds with the round's own cylinder, built as a helper body
+    together with the rest of the material near it.
+  - At an opening that touches a rounded face, the chamfer is the 45°
+    countersink from 1.9.4 again.
+  - Fixed: where a round runs smoothly into a flat face (the fourth
+    test block), the plugin treated the round's curve as carrying on
+    past the flat's edge. It now treats the round as the surface only
+    up to the line where it meets the flat, which sets the opening's
+    shape, the countersink and the trims correctly there.
+Changed
+  - An angled or rounded opening takes more timeline steps (for
+    example 17 to 23 on the rounded test blocks), all in the thread's
+    one folder. Square ends and rods are unchanged.
+Tested
+  - Against the stand-in for SolidCraft, with the five test tops (the
+    round-into-flat one now modelled correctly) and each hole drawn at
+    10 mm and at 9 mm. A replay of every Cylinder and Combine on sample
+    points shows the narrowed wall solid up to the surface, and the
+    groove absent within one thread depth of the surface and present
+    deeper, at about 21,000 points per run (test/slanted_ends.py).
+
+
+1.9.5
+-----
+Fixed
+  - In a hole whose opening touches a rounded face, a thread turn could
+    break through the surface just outside the opening as a small,
+    separate notch. Where the surface falls away from the hole, a
+    groove turn can lie below the surface at the hole's edge but above
+    it a little further out. 1.9.4's countersink runs out to nothing on
+    that low side, so it didn't remove the turn.
+  - Now, at a hole's opening that touches a rounded face, the plugin
+    cuts a lead-in recess instead of the countersink. From the
+    surface's lowest point over the thread, the hole is opened to just
+    past the thread's major diameter, with a 45° cone below that down to
+    the minor diameter. Every groove turn near the surface opens into
+    the recess, so none can break through on its own. It's one sketch
+    and a Revolve, "... thread lead-in (N)".
+  - The recess takes the partial thread between its floor and the
+    opening's highest point. If that would be more than 2.5 turns (a
+    steep opening), the plugin uses the 1.9.4 countersink instead, and
+    its result says a small notch may show.
+  - Shafts, and flat or angled openings, are unchanged.
+Tested
+  - Against the stand-in for SolidCraft, with the five test tops and
+    each hole drawn at 10 mm and at 9 mm. On the fourth test block the
+    recess starts at or below the surface everywhere over the groove,
+    so no turn can reach the surface outside it. The steeper rounded
+    tops fall back to the countersink with the note
+    (test/slanted_ends.py).
+
+
+1.9.4
+-----
+Fixed
+  - A hole coming out through a rounded face (a fillet or round)
+    failed at the chamfer, with "solid.chamfer failed: SMLib chamfer:
+    ... the fillet body is not built: Fillet Solver Error: Unable to
+    Process Rollover", or, where the opening's edge runs from a round
+    onto a flat face it meets smoothly, "... a picked edge continues
+    tangentially into the edge at ...". SolidCraft's Chamfer can't
+    follow an edge over a rounded face.
+  - At an opening that touches a rounded face, the chamfer is now a 45°
+    countersink on the thread's axis (on a shaft, a 45° taper), cut
+    with a sketch and a Revolve, the method used before 1.8.0. It's
+    the chosen size at the opening's highest point, where a bolt
+    coming in along the hole meets it first, and runs out round the
+    rest of the rim. It's named "... thread countersink (N)" in the
+    timeline, and its sketch is grouped and hidden with the profile.
+  - Square, flat and angled openings keep the Chamfer feature, which
+    1.9.3 already made work on those.
+Tested
+  - Against the stand-in for SolidCraft: the four blocks plus a top
+    where a round meets a flat strip and then a 45° slope (the fourth
+    test block), each with the hole drawn at 10 mm and at 9 mm. Every
+    countersink sits at the opening's highest point, and the earlier
+    checks still pass (test/slanted_ends.py). Blocks 1 and 2 were
+    confirmed working in SolidCraft with 1.9.3.
+
+
+1.9.3
+-----
+Fixed
+  - In a hole drawn at the nominal size (for example 10 mm for
+    FDM90-10x2) that comes out through an angled or rounded face, the
+    thread looked doubled or overlapping partway up. 1.9.2 narrowed
+    the hole only up to the opening's lowest point, so above that the
+    hole stayed 10 mm and the thread's crests changed diameter there,
+    which showed as a band of extra lines.
+  - Now the narrowing reaches the surface all the way round. Up to the
+    opening's lowest point it's a plain Cylinder joined as before. The
+    rest is a separate Cylinder that runs past the opening's highest
+    point and is clipped to the surface before it's joined: by a large
+    Cylinder standing on each flat face it comes out on, and by the
+    round's own cylinder for a rounded face. Nothing sticks out of the
+    surface. Building up a thin shaft at an angled end works the same
+    way.
+  - Narrowed holes and built-up shafts now get their chamfer at an
+    angled or rounded end too (1.9.2 skipped it there).
+Tested
+  - Against the stand-in for SolidCraft with the four blocks from the
+    bug reports, each with the hole drawn at 10 mm and at 9 mm. A
+    replay of the Cylinder, intersect and combine steps shows the
+    narrowed wall solid everywhere below the surface and absent above
+    it, at three radii across the wall (test/slanted_ends.py). Not yet
+    run in SolidCraft itself.
+
+
+1.9.2
+-----
+Fixed
+  - Threading a hole or shaft that comes out through an angled face, a
+    rounded face (a fillet or round), or across the ridge where two
+    faces meet failed with "command solid.chamfer failed: ... no edge
+    at [...]: the nearest edge is ... mm away". The plugin assumed each
+    end of the face was flat and square to its axis, so it looked for a
+    circular edge that wasn't there.
+  - Now each end's real shape is worked out from the faces it ends on
+    (flat faces at any angle, and cylinders: rounds and fillets), found
+    from the face's own boundary edges. Square ends work as before.
+      - At an open angled or rounded end, the thread (and any bore or
+        turn-down) runs right out past the end's farthest point,
+        measured at every radius the thread reaches, so no lip is left
+        on the high side.
+      - The chamfer follows the real edge: the plugin gives SolidCraft
+        a point on the edge on each face the end comes out on (two for
+        an end across a ridge).
+      - Material the plugin adds (narrowing a hole drawn too big, or
+        building up a thin shaft) stops at the end's nearest point, so
+        nothing sticks out of the surface. Between the nearest and
+        farthest points the old diameter stays, so there's no chamfer
+        at that end; the plugin's result says so. For a full thread and
+        chamfer right to an angled or rounded surface, draw the hole at
+        the thread's minor diameter (or the shaft at its major
+        diameter), for example 9.2 mm for FDM90-10x2 at 0.100.
+      - An end that meets more of the body at an angle (a slanted
+        shoulder) is treated as closed, as square ones are: the thread
+        stops at its nearest point.
+Tested
+  - Against a stand-in for SolidCraft with exact faces and edges for
+    the four blocks in the bug report (a hole across a ridge, through a
+    45° face, through a round, and near a round's edge), each with the
+    hole drawn at 10 mm and at 9 mm: every cut reaches past the
+    surface's farthest point, every added cylinder stops at the nearest
+    point, and every chamfer point lies on the real edge
+    (test/slanted_ends.py). Not yet run in SolidCraft itself.
+Note
+  - Rebuilt from the 1.8.1 source with the 1.9.0 and 1.9.1 changes
+    applied as their entries describe (step names say "thread" or
+    "rod"; a rod whose plain name is taken moves to the next number).
+    This copy still builds with the WASI SDK (see build.sh).
+
+
+1.9.1
+-----
+Changed
+  - When a rod's plain body name is already taken (by a rod from 1.8.0
+    or earlier, whose names have no number, or one renamed by hand),
+    the whole rod now moves on to the next free number, as 1.8.1 did:
+    "FDM90-20x3 rod (2)", with its steps ("... rod profile (2)") and
+    timeline folder numbered to match. 1.9.0 named just the body
+    "FDM90-20x3 rod 2".
+Tested
+  - In SolidCraft 0.45.0: a 1.8.0 rod followed by two 1.9.1 rods
+    ("rod", "rod (2)", "rod (3)"), and the full 1.9.0 tests again,
+    including threads, bolts and nuts of the same size from both
+    plugins in either order. Every run succeeded.
+
+
+1.9.0
+-----
+Includes everything in 1.8.1, and replaces it.
+
+Fixed
+  - A thread or rod could make a later FDM Bolt & Nut Designer bolt or
+    nut of the same size fail ("another feature is called
+    `FDM90-10x2 0.100e profile (1)`"). Both plugins named a thread's
+    steps the same way, "FDM90-10x2 0.100e profile (1)", each with its
+    own count, so a thread made first took the names the bolt's first
+    part needed. This plugin checks the design's names before naming
+    anything, but FDM Bolt & Nut Designer doesn't, so the bolt failed.
+    Step names here now say "thread" or "rod", for example
+    "FDM90-20x4 0.100e thread profile (2)" and "FDM90-10x2 0.100e rod
+    profile (1)", which the bolt plugin never uses.
+Changed
+  - The plugin uses the document.inspect command (to read the design's
+    names). Remove 1.8.0 or 1.8.1 in Preferences > Plugins before
+    installing.
+  - Built the same way as FDM Bolt & Nut Designer (see build.sh): no
+    WASI SDK or wit-bindgen needed. The thread geometry is unchanged.
+  - A first 1.9.0 rod made where an older version already made one of
+    the same size is named "FDM90-20x3 rod 2", since the plain name is
+    taken; later ones are "... rod (2)", "(3)" and so on.
+Tested
+  - In SolidCraft 0.45.0, in one design: two FDM90-20x3 rods, two
+    threaded 10 mm holes in one block, and FDM90-10x2 rods, hex bolts
+    and a nut from both plugins in either order. A 1.8.0 rod followed by
+    1.9.0 rods too. Every run succeeded, and the 1.8.0 and 1.9.0 rods
+    are identical.
+
+
+1.8.1
+-----
+Fixed (for SolidCraft 0.45)
+  - A second thread or rod of the same size and clearance in a design
+    would fail, with an error like "command sketch.create failed:
+    another feature is called `FDM90-20x4 0.100e profile`". SolidCraft
+    0.45 needs feature, sketch and body names in a design to be unique,
+    and it ends a plugin's run at the first command it refuses, so the
+    plugin can't try a name and retry.
+  - Now each run's names are unique from the start. The design keeps a
+    count of the threads and rods this plugin has made in it (saved as
+    {"count": N} under io.fdm90threads.parts), and every feature,
+    sketch and tool-body name ends in the run's number, for example
+    "FDM90-20x4 0.100e profile (2)". Before choosing the number, the
+    plugin also checks the design's existing names and skips any number
+    already used. Threads made by older versions have names without a
+    number, so they never clash.
+  - A rod's body keeps a plain name for the first one, for example
+    "FDM90-8x1.5 rod", and is numbered from the second on ("FDM90-8x1.5
+    rod (2)"). The timeline folder and browser group are named the same
+    way ("FDM90-20x4 0.100e thread", then "... thread (2)").
+
+These are the same fixes as FDM Bolt & Nut Designer 2.4.1 to 2.4.3.
+
+Note
+  - Because SolidCraft 0.45 ends a run at the first refused command, the
+    plugin's fallbacks (the sketch-and-revolve chamfer if Chamfer fails,
+    and carrying on if grouping, hiding or saving settings is refused)
+    only help in SolidCraft versions that let a run continue. In 0.45 a
+    refusal there stops the run and nothing is made.
+
+
+1.8.0
+-----
+Changed
+  - Fewer sketches: each run now makes one sketch, the thread profile
+    the coil sweeps. It used to make up to four.
+      - Resizing the face (turn-down, build-up, bore, sleeve) uses
+        Cylinder features instead of a sketch and a revolve.
+      - Chamfers use SolidCraft's Chamfer on the end edges instead of
+        a sketch and a revolve per end. Both ends are one Chamfer
+        feature. The chamfer is now made before the thread is cut,
+        while the edges are whole circles; the result is the same
+        shape.
+  - Fewer timeline steps too. For example, a thread with a turn-down
+    and two chamfers takes 8 steps instead of 10, and a chamfered rod
+    6 instead of 9.
+  - If SolidCraft's Chamfer can't chamfer an edge, the plugin falls back
+    on the old sketch-and-revolve chamfer, so the run still succeeds.
+
+
+1.7.0
+-----
+Added
+  - Each run's sketches (the thread profile, and any turn-down, sleeve
+    or chamfer sketches) go into one group in the browser's Sketches
+    folder, named like its timeline folder, for example
+    "FDM90-20x4 0.100e thread". Sketches made in one run get unique
+    names (the second chamfer is "... chamfer 2").
+  - Those sketches are hidden as the last step, so the finished part
+    shows on its own. The browser group is hidden too: SolidCraft
+    keeps the thread's profile sketch showing while its group is
+    shown, because the coil uses it. Click the group's eye in the
+    browser to show them again. Only that run's sketches are hidden.
+  - Grouping and hiding are part of the thread's single undo step. If
+    SolidCraft refuses either one, the thread is still made and the
+    plugin's result says what couldn't be done.
+
+These are the same grouping and hiding features as FDM Bolt & Nut
+Designer 2.2.0 to 2.4.0.
+
+
+1.6.0
+-----
+Added
+  - Each FDM Thread or FDM Rod run puts all of its features (sketches,
+    coil, trim, combine, and any turn-down, sleeve or chamfer pieces)
+    into one timeline folder named after the thread, for example
+    "FDM90-20x4 0.100e thread" or "FDM90-8x1.5 0.100e rod". This keeps
+    the timeline tidy. Suppressing or deleting the folder does the same
+    to the whole thread.
+  - Making the folder is part of the thread's single undo step. If the
+    folder can't be made, the thread is still made, ungrouped, and the
+    plugin's result says so.
+
+Note
+  - Whether a folder starts open or collapsed is a SolidCraft display
+    setting that plugins can't change. To have folders start collapsed,
+    turn on Preferences > Layout > "Fold the History bar into groups".
+
+
+1.5.2
+-----
+Changed
+  - The checkbox is now labelled "Remember Settings/Use Last Settings"
+    (it was "Remember settings"). It works the same way.
+
+
+1.5.1
+-----
+Changed
+  - "Use last settings" is renamed "Remember settings".
+  - Ticking it before anything is saved no longer gives the error "this
+    design has no saved settings yet". On the first run in a design, it
+    uses the settings in the window and saves them. Later runs with the
+    box ticked use the saved settings.
+  - To change the saved settings, untick the box and run with the new
+    ones.
+
+
+1.5.0
+-----
+Added
+  - A "Use last settings" checkbox on FDM Thread and FDM Rod.
+  - Every run saves the settings it used inside the design file, so
+    they're kept after saving, closing and reopening it. With the box
+    ticked, the plugin uses the saved settings instead of the ones in
+    the window.
+  - Saved for FDM Thread: type, diameter, pitch, clearance, chamfer,
+    chamfer size, ends, hand and length. Saved for FDM Rod: the same
+    (except type and ends), plus its axis. The selected face, a typed
+    point and a rod's position always come from the current run.
+  - Settings are kept per design. The window itself always opens with
+    the standard values, because SolidCraft doesn't let plugins change
+    what their windows show.
+
+
+1.4.0
+-----
+Added
+  - A Chamfer option on FDM Thread and FDM Rod: a 45° chamfer at the
+    ends of the thread, which makes the parts easier to start screwing
+    together and removes the thin, weak half-thread at the start.
+      auto   - as deep as the thread (down to the thread's root on a
+               shaft; a matching countersink on a hole)
+      custom - the size typed in the new "Chamfer size" setting (mm)
+      none   - no chamfer
+  - FDM Thread chamfers only open ends. An end that meets a base, a
+    shoulder or the bottom of a blind hole is never chamfered. FDM Rod
+    chamfers both ends.
+  - A custom chamfer too big for the shaft, or one where the two ends
+    of a short rod would meet, stops with a message before anything is
+    cut.
+
+Changed
+  - Chamfer is set to "auto" by default, so threads now get a chamfer
+    unless it's set to "none".

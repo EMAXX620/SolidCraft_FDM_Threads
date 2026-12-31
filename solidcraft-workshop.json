@@ -3,7 +3,7 @@
   "id": "fdm90-threads",
   "name": "FDM Threads",
   "kind": "plugin",
-  "version": "2.9.3",
+  "version": "2.9.4",
   "licence": "MIT",
   "min_app_version": "0.54.0",
   "summary": "Printable 90° threads for any shaft or hole, threaded rods, and twist-lock (bayonet) container lids. 3 to 320 mm.",

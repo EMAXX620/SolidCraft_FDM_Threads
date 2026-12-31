@@ -11,7 +11,7 @@ which print without support whichever way up the part is, and the shallow depth 
 pitch) leaves wide, strong crests and roots. Sizes and clearances match the Fusion 360 thread
 definition `FDM90MetricTrapezoidalThreads.xml`, so parts made in either program screw together.
 
-> Formerly **FDM 90° Threads** (versions before 2.0.0). Current version: **2.9.3**.
+> Formerly **FDM 90° Threads** (versions before 2.0.0). Current version: **2.9.4**.
 
 ## Features
 
@@ -42,7 +42,7 @@ definition `FDM90MetricTrapezoidalThreads.xml`, so parts made in either program 
 
 - SolidCraft desktop **0.46 or newer** (icons and choice pictures need 0.44+, the live hints need
   the `dialog@0.1` hook). On SolidCraft 0.45, use version 1.9.13.
-- FDM TwistLock (Make = TwistLock lid) is checked on SolidCraft 0.54.
+- FDM TwistLock (Make = TwistLock lid) is checked on SolidCraft 0.54 and 0.77.
 
 ## Install
 
@@ -97,7 +97,8 @@ along its whole length.
 In the **FDM Threads** window, set **Make** to **TwistLock lid**.
 
 1. Draw the container with a round neck and the lid with a round skirt that fits over it, as two
-   bodies. The skirt's hole can be the same size as the neck: the plugin makes room. Either part
+   bodies. Below the neck there can be a square step, a fillet or a slope, or no step at all (a
+   straight-sided cup with a floor). The skirt's hole can be the same size as the neck: the plugin makes room. Either part
    can lie either way up (the lid upside down, as you'd print it).
 2. Set **Make** to **TwistLock lid**, click the **Neck and lid** box, and pick the outside of the
    neck and the inside of the lid's skirt, in either order. The grey lines under the settings show which is the neck and which is the lid,
@@ -223,6 +224,7 @@ check those commands against real face and edge data exported from SolidCraft (`
 - `shank.py`: the plain shank
 - `offset_face.py`: resizing with Offset Face
 - `twistlock.py`: FDM TwistLock on a real container and lid
+- `necks.py`: TwistLock on straight-sided, filleted and sloped containers, and a lid with a rounded ceiling edge
 
 ## Changelog
 
